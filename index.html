@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ジュニア 好き顔ソート</title>
+    <style>
+        body { font-family: sans-serif; text-align: center; background: #fafafa; margin: 0; padding: 20px; }
+        .container { max-width: 500px; margin: 0 auto; background: white; padding: 20px; border-radius: 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+        .vs-box { display: flex; justify-content: space-around; align-items: center; margin: 20px 0; }
+        .card { width: 45%; cursor: pointer; border: 2px solid #ddd; border-radius: 8px; padding: 10px; transition: 0.2s; }
+        .card:hover { border-color: #ff477e; background: #fff5f7; }
+        .card img { width: 100%; height: auto; border-radius: 6px; aspect-ratio: 1/1; object-fit: cover; }
+        .card p { font-weight: bold; margin: 10px 0 0 0; font-size: 14px; }
+        .vs-text { font-size: 24px; font-weight: bold; color: #ff477e; }
+        ul { list-style: none; padding: 0; text-align: left; max-width: 300px; margin: 0 auto; }
+        li { padding: 10px; border-bottom: 1px solid #eee; font-weight: bold; display: flex; justify-content: space-between; }
+        .rank-num { color: #ff477e; }
+        .btn-restart { background: #ff477e; color: white; border: none; padding: 10px 20px; border-radius: 20px; font-weight: bold; cursor: pointer; margin-top: 20px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>♡ ジュニア 好き顔ソート ♡</h1>
+    <p id="progress">読み込み中...</p>
+
+    <!-- 診断画面 -->
+    <div id="game-view">
+        <p style="font-weight: bold; color: #666;">どっちの顔が好み？</p>
+        <div class="vs-box">
+            <div class="card" onclick="selectMember(0)">
+                <img id="imgLeft" src="" alt="左">
+                <p id="nameLeft"></p>
+            </div>
+            <div class="vs-text">VS</div>
+            <div class="card" onclick="selectMember(1)">
+                <img id="imgRight" src="" alt="右">
+                <p id="nameRight"></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- 結果表示画面 -->
+    <div id="result-view" style="display:none;">
+        <h2>あなたの好き顔 TOP9！</h2>
+        <ul id="ranking-list"></ul>
+        <button class="btn-restart" onclick="location.reload()">もう一回遊ぶ ♡</button>
+        <p style="margin-top:20px; color:#ff477e; font-weight:bold; font-size: 14px;">スクショして 𝕏 に投稿してね！</p>
+    </div>
+</div>
+
+<script>
+    // 23人のメンバーリスト（画像は仮のサンプル画像です）
+    const members = [
+        { name: "岩﨑大昇", img: "https://placeholder.com" },
+        { name: "井上瑞稀", img: "https://placeholder.com" },
+        { name: "中村嶺亜", img: "https://placeholder.com" },
+        { name: "猪狩蒼弥", img: "https://placeholder.com" },
+        { name: "佐々木大光", img: "https://placeholder.com" },
+        { name: "織山尚大", img: "https://placeholder.com" },
+        { name: "西村拓哉", img: "https://placeholder.com" },
+        { name: "黒田光輝", img: "https://placeholder.com" },
+        { name: "檜山光成", img: "https://placeholder.com" },
+        { name: "ヴァサイェガ渉", img: "https://placeholder.com" },
+        { name: "橋本涼", img: "https://placeholder.com" },
+        { name: "矢花黎", img: "https://placeholder.com" },
+        { name: "今野大輝", img: "https://placeholder.com" },
+        { name: "菅田琳寧", img: "https://placeholder.com" },
+        { name: "本髙克樹", img: "https://placeholder.com" },
+        { name: "鈴木悠仁", img: "https://placeholder.com" },
+        { name: "川﨑星輝", img: "https://placeholder.com" },
+        { name: "稲葉通陽", img: "https://placeholder.com" },
+        { name: "浮所飛貴", img: "https://placeholder.com" },
+        { name: "那須雄登", img: "https://placeholder.com" },
+        { name: "作間龍斗", img: "https://placeholder.com" },
+        { name: "深田竜生", img: "https://placeholder.com" },
+        { name: "佐藤龍我", img: "https://placeholder.com" }
+    ];
+
+    let matchUps = [];
+    let currentMatch = 0;
+    let scores = {};
+
+    function initGame() {
+        members.forEach(m => scores[m.name] = 0);
+        
+        // 23人だと総当たりが多すぎるため、ランダムに30試合ほどをピックアップして簡易ソート
+        for (let i = 0; i < 30; i++) {
+            let m1 = members[Math.floor(Math.random() * members.length)];
+            let m2 = members[Math.floor(Math.random() * members.length)];
+            while(m1.name === m2.name) {
+                m2 = members[Math.floor(Math.random() * members.length)];
+            }
+            matchUps.push([m1, m2]);
+        }
+        showMatch();
+    }
+
+    function showMatch() {
+        if (currentMatch >= matchUps.length) {
+            showResult();
+            return;
+        }
+        document.getElementById("progress").innerText = `第 ${currentMatch + 1} 戦 / 全 ${matchUps.length} 戦`;
+        const left = matchUps[currentMatch][0];
+        const right = matchUps[currentMatch][1];
+
+        document.getElementById("nameLeft").innerText = left.name;
+        document.getElementById("imgLeft").src = left.img;
+        document.getElementById("nameRight").innerText = right.name;
+        document.getElementById("imgRight").src = right.img;
+    }
+
+    function selectMember(side) {
+        const winner = matchUps[currentMatch][side];
+        scores[winner.name]++;
+        currentMatch++;
+        showMatch();
+    }
+
+    function showResult() {
+        document.getElementById("game-view").style.display = "none";
+        document.getElementById("progress").style.display = "none";
+        document.getElementById("result-view").style.display = "block";
+
+        const sorted = Object.keys(scores).sort((a,b) => scores[b] - scores[a]);
+        const list = document.getElementById("ranking-list");
+        list.innerHTML = "";
+        
+        // 上位9人（TOP9）のみを結果として表示
+        for(let index = 0; index < 9; index++) {
+            const name = sorted[index] || "未選出";
+            const li = document.createElement("li");
+            li.innerHTML = `<span class="rank-num">${index + 1}位</span> <span>${name}</span>`;
+            list.appendChild(li);
+        }
+    }
+
+    initGame();
+</script>
+</body>
+</html>
